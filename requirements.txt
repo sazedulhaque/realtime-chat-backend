@@ -1,0 +1,48 @@
+# Core Django
+# ------------------------------------------------------------------------------
+Django==5  # https://pypi.org/project/Django/
+django-environ==0.11.2  # https://github.com/joke2k/django-environ
+
+# Django REST Framework
+# ------------------------------------------------------------------------------
+djangorestframework==3.15.2  # https://pypi.org/project/djangorestframework/
+drf-spectacular>=0.27.2  # https://github.com/tfranzel/drf-spectacular
+django-cors-headers==4.0.0  # https://github.com/adamchainz/django-cors-headers
+
+# Authentication
+# ------------------------------------------------------------------------------
+django-allauth==0.57.0  # https://github.com/pennersr/django-allauth
+dj-rest-auth==5.0.2  # https://github.com/jazzband/dj-rest-auth
+djangorestframework-simplejwt==5.5.1  # https://github.com/jazzband/djangorestframework-simplejwt
+
+# WebSocket & Real-time Communication
+# ------------------------------------------------------------------------------
+channels[daphne]==4.1.0  # https://pypi.org/project/channels/
+channels-redis==4.2.0  # https://pypi.org/project/channels-redis/
+redis==5.0.8  # https://pypi.org/project/redis/
+
+# Database
+# ------------------------------------------------------------------------------
+psycopg[binary]==3.2.1  # https://pypi.org/project/psycopg/
+
+# Background Tasks (Optional - for async message delivery, notifications)
+# ------------------------------------------------------------------------------
+celery==5.4.0  # https://github.com/celery/celery
+django-celery-beat==2.6.0  # https://github.com/celery/django-celery-beat
+
+# HTTP & Utilities
+# ------------------------------------------------------------------------------
+requests>=2.31.0  # https://pypi.org/project/requests/
+whitenoise==6.6.0  # https://github.com/evansd/whitenoise
+
+# Development & Testing
+# ------------------------------------------------------------------------------
+pytest==8.3.3  # https://pypi.org/project/pytest/
+pytest-django==4.9.0  # https://pypi.org/project/pytest-django/
+pytest-asyncio==0.24.0  # https://pypi.org/project/pytest-asyncio/
+pytest-cov==4.1.0  # https://pypi.org/project/pytest-cov/
+black  # https://github.com/psf/black
+flake8>=6.1.0  # https://github.com/PyCQA/flake8
+isort>=5.12.0  # https://github.com/PyCQA/isort
+ruff  # https://github.com/astral-sh/ruff
+pre-commit  # https://github.com/pre-commit/pre-commit

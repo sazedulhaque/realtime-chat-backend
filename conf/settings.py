@@ -29,7 +29,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = env(
     "SECRET_KEY",
-    default="django-insecure-gj8eom5z0td2bar)bhuy4us%&6&^q$aqiaubnpda)e6j$ew#)m"
+    default="django-insecure-gj8eom5z0td2bar)bhuy4us%&6&^q$aqiaubnpda)e6j$ew#)m",
 )
 
 # SECURITY WARNING: don't run with debug turned on in production!
@@ -40,7 +40,7 @@ ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["*"])
 
 # Application definition
 
-INSTALLED_APPS = [
+DJANGO_APPS = [
     "daphne",  # Must be first for Channels
     "django.contrib.admin",
     "django.contrib.auth",
@@ -49,9 +49,13 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "django.contrib.sites",
+]
+
+THIRD_PARTY_APPS = [
     # Third-party apps
     "rest_framework",
     "rest_framework.authtoken",
+    "rest_framework_simplejwt.token_blacklist",  # Required for JWT logout
     "drf_spectacular",
     "corsheaders",
     "channels",
@@ -61,8 +65,15 @@ INSTALLED_APPS = [
     "dj_rest_auth",
     "dj_rest_auth.registration",
     "django_celery_beat",
-    # Local apps
 ]
+
+LOCAL_APPS = [
+    # Local apps
+    "apps.users",
+]
+
+# https://docs.djangoproject.com/en/dev/ref/settings/#installed-apps
+INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -139,6 +150,12 @@ AUTHENTICATION_BACKENDS = [
     "allauth.account.auth_backends.AuthenticationBackend",
 ]
 
+# -----------------user model customized----------------------------------
+AUTH_USER_MODEL = "users.User"
+
+# Default primary key field type
+# https://docs.djangoproject.com/en/5.0/ref/settings/#default-auto-field
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # Internationalization
 # https://docs.djangoproject.com/en/5.0/topics/i18n/
@@ -151,6 +168,8 @@ USE_I18N = True
 
 USE_TZ = True
 
+# Sites Framework
+SITE_ID = 1
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.0/howto/static-files/
@@ -163,32 +182,29 @@ STATICFILES_DIRS = []
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
-# Default primary key field type
-# https://docs.djangoproject.com/en/5.0/ref/settings/#default-auto-field
-
-DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # ---------ALL Auth from django.conf import settings--------
 ACCOUNT_EMAIL_CONFIRMATION_EXPIRE_DAYS = 1
 
-ACCOUNT_UNIQUE_EMAIL = True
-ACCOUNT_USER_DISPLAY = "user.email"
-ACCOUNT_USER_MODEL_EMAIL_FIELD = "email"
-ACCOUNT_USER_MODEL_USERNAME_FIELD = "email"
+# Display user's email as their display name
+ACCOUNT_USER_DISPLAY = lambda user: user.email
 
 
 ACCOUNT_ALLOW_REGISTRATION = env.bool("ACCOUNT_ALLOW_REGISTRATION", True)
 ACCOUNT_AUTHENTICATION_METHOD = "email"
 ACCOUNT_EMAIL_REQUIRED = True
+ACCOUNT_UNIQUE_EMAIL = True
 ACCOUNT_USERNAME_REQUIRED = False
-ACCOUNT_EMAIL_VERIFICATION = "optional"
+ACCOUNT_USER_MODEL_USERNAME_FIELD = None
+
+# Disable email verification for now (no email backend configured)
+ACCOUNT_EMAIL_VERIFICATION = "none"
 
 # CORS Settings
 # ------------------------------------------------------------------------------
 CORS_ALLOW_ALL_ORIGINS = env.bool("CORS_ALLOW_ALL_ORIGINS", default=True)
 CORS_ALLOWED_ORIGINS = env.list(
-    "CORS_ALLOWED_ORIGINS",
-    default=["http://localhost:3000", "http://localhost:8000"]
+    "CORS_ALLOWED_ORIGINS", default=["http://localhost:3000", "http://localhost:8000"]
 )
 CORS_ALLOW_CREDENTIALS = True
 
@@ -198,10 +214,12 @@ CHANNEL_LAYERS = {
     "default": {
         "BACKEND": "channels_redis.core.RedisChannelLayer",
         "CONFIG": {
-            "hosts": [(
-                env("REDIS_HOST", default="redis"),
-                env.int("REDIS_PORT", default=6379)
-            )],
+            "hosts": [
+                (
+                    env("REDIS_HOST", default="redis"),
+                    env.int("REDIS_PORT", default=6379),
+                )
+            ],
             "capacity": 1000,
             "expiry": 15,
         },
@@ -210,14 +228,8 @@ CHANNEL_LAYERS = {
 
 # Celery Configuration
 # ------------------------------------------------------------------------------
-CELERY_BROKER_URL = env(
-    "CELERY_BROKER_URL",
-    default="redis://redis:6379/0"
-)
-CELERY_RESULT_BACKEND = env(
-    "CELERY_RESULT_BACKEND",
-    default="redis://redis:6379/0"
-)
+CELERY_BROKER_URL = env("CELERY_BROKER_URL", default="redis://redis:6379/0")
+CELERY_RESULT_BACKEND = env("CELERY_RESULT_BACKEND", default="redis://redis:6379/0")
 CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
@@ -236,9 +248,7 @@ REST_FRAMEWORK = {
         "rest_framework.permissions.IsAuthenticated",
     ],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
-    "DEFAULT_PAGINATION_CLASS": (
-        "rest_framework.pagination.PageNumberPagination"
-    ),
+    "DEFAULT_PAGINATION_CLASS": ("rest_framework.pagination.PageNumberPagination"),
     "PAGE_SIZE": 20,
 }
 
@@ -250,11 +260,17 @@ REST_AUTH = {
     "JWT_AUTH_REFRESH_COOKIE": "foundation-refresh-token",
     "JWT_AUTH_HTTPONLY": False,
     "JWT_AUTH_RETURN_EXPIRATION": True,
-    "LOGIN_SERIALIZER": "core.serializers.LoginSerializer",
+    "JWT_AUTH_SECURE": False,  # Set to True in production with HTTPS
+    "JWT_AUTH_SAMESITE": "Lax",
+    "LOGOUT_ON_PASSWORD_CHANGE": False,
+    "LOGIN_SERIALIZER": "apps.users.serializers.LoginSerializer",
+    "REGISTER_SERIALIZER": "apps.users.serializers.RegisterSerializer",
+    "USER_DETAILS_SERIALIZER": "apps.users.serializers.CustomSerializer",
+    # Token blacklist settings for logout
+    "TOKEN_MODEL": None,  # Use JWT tokens, not database tokens
+    "OLD_PASSWORD_FIELD_ENABLED": True,
 }
 
-# Sites Framework
-SITE_ID = 1
 
 # DRF Spectacular (API Documentation)
 # ------------------------------------------------------------------------------
@@ -272,6 +288,14 @@ SIMPLE_JWT = {
     "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
     "ROTATE_REFRESH_TOKENS": True,
     "BLACKLIST_AFTER_ROTATION": True,
+    "UPDATE_LAST_LOGIN": False,
+    "ALGORITHM": "HS256",
+    "SIGNING_KEY": SECRET_KEY,
+    "AUTH_HEADER_TYPES": ("Bearer",),
+    "AUTH_HEADER_NAME": "HTTP_AUTHORIZATION",
+    "USER_ID_FIELD": "id",
+    "USER_ID_CLAIM": "user_id",
+    "TOKEN_TYPE_CLAIM": "token_type",
 }
 
 # Logging Configuration
@@ -282,8 +306,7 @@ LOGGING = {
     "formatters": {
         "verbose": {
             "format": (
-                "{levelname} {asctime} {module} {process:d} "
-                "{thread:d} {message}"
+                "{levelname} {asctime} {module} {process:d} " "{thread:d} {message}"
             ),
             "style": "{",
         },

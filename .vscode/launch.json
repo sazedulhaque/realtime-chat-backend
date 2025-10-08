@@ -5,22 +5,35 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Python Debugger: Django",
+      "name": "Python: Remote Attach (Docker)",
       "type": "debugpy",
-      "request": "launch",
-      "args": [
-        "conf.asgi:application",
-        "--host",
-        "0.0.0.0",
-        "--port",
-        "8001",
-        "--reload",
-        "--log-level",
-        "debug"
+      "request": "attach",
+      "connect": {
+        "host": "localhost",
+        "port": 5678
+      },
+      "pathMappings": [
+        {
+          "localRoot": "${workspaceFolder}",
+          "remoteRoot": "/app"
+        }
       ],
       "django": true,
-      "autoStartBrowser": false,
-      "program": "${workspaceFolder}/manage.py"
+      "justMyCode": false
+    },
+    {
+      "name": "Django with Daphne ASGI (Local)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "daphne",
+      "args": ["-b", "0.0.0.0", "-p", "8001", "conf.asgi:application"],
+      "django": true,
+      "justMyCode": false,
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "env": {
+        "DJANGO_SETTINGS_MODULE": "conf.settings"
+      }
     }
   ]
 }

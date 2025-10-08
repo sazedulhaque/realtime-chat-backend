@@ -6,14 +6,17 @@ services:
       - .:/app  # Mount for development
     ports:
       - "8000:8000"
+      - "5678:5678"  # Debug port for debugpy
     env_file:
       - .env
+    environment:
+      - DEBUG_MODE=true
     depends_on:
       - db
       - redis
     networks:
       - chat-net
-    entrypoint: [ "./entrypoint.sh" ]
+    entrypoint: [ "./entrypoint-debug.sh" ]  # Use debug entrypoint
 
   db:
     image: postgres:16

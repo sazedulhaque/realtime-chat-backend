@@ -37,6 +37,7 @@ whitenoise==6.6.0  # https://github.com/evansd/whitenoise
 
 # Development & Testing
 # ------------------------------------------------------------------------------
+debugpy>=1.8.0  # https://github.com/microsoft/debugpy - VS Code debugging
 pytest==8.3.3  # https://pypi.org/project/pytest/
 pytest-django==4.9.0  # https://pypi.org/project/pytest-django/
 pytest-asyncio==0.24.0  # https://pypi.org/project/pytest-asyncio/

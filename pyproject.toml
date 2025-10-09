@@ -1,0 +1,35 @@
+# ==== black ====
+[tool.black]
+line-length = 120
+target-version = ['py312']
+include = '\.pyi?$'
+
+# ==== isort ====
+[tool.isort]
+profile = "black"
+line_length = 120
+known_first_party = [
+    "apps",
+    "conf",
+]
+skip = ["venv/"]
+skip_glob = ["*/migrations/*", "*/staticfiles/*"]
+
+# ==== bandit ====
+[tool.bandit]
+exclude_dirs = ["tests", "*/migrations/*", "*/staticfiles/*", ".venv", "venv", "conftest.py"]
+skips = ["B101", "B601"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "conf.settings"
+python_files = ["tests.py", "test_*.py", "*_tests.py"]
+addopts = "--cov=apps --cov-report=html --cov-report=term-missing"
+
+[tool.coverage.run]
+source = ["apps"]
+omit = [
+    "*/migrations/*",
+    "*/tests/*",
+    "*/__pycache__/*",
+    "*/staticfiles/*",
+]

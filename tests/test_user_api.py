@@ -116,8 +116,7 @@ class TestUserAPI:
     def test_update_email_to_duplicate(self, authenticated_client, db):
         """Test updating email to one that already exists."""
         # Create another user with a specific email
-        existing_user = baker.make(User, email="existing@example.com")
-
+        baker.make(User, email="existing@example.com")
         data = {
             "email": "existing@example.com",
         }

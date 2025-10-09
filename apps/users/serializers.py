@@ -1,8 +1,4 @@
-from typing import Any
-
-from dj_rest_auth.registration.serializers import (
-    RegisterSerializer as DefaultRegisterSerializer,
-)
+from dj_rest_auth.registration.serializers import RegisterSerializer as DefaultRegisterSerializer
 from dj_rest_auth.serializers import LoginSerializer as DefaultLoginSerializer
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
@@ -65,9 +61,7 @@ class RegisterSerializer(DefaultRegisterSerializer):
 
         # Double-check email uniqueness before creating user
         if User.objects.filter(email=cleaned_data["email"]).exists():
-            raise serializers.ValidationError(
-                {"email": ["A user with this email already exists."]}
-            )
+            raise serializers.ValidationError({"email": ["A user with this email already exists."]})
 
         try:
             user = User.objects.create_user(
@@ -78,9 +72,7 @@ class RegisterSerializer(DefaultRegisterSerializer):
             )
             return user
         except IntegrityError:
-            raise serializers.ValidationError(
-                {"email": ["A user with this email already exists."]}
-            )
+            raise serializers.ValidationError({"email": ["A user with this email already exists."]})
 
 
 class CustomSerializer(serializers.ModelSerializer):
@@ -112,10 +104,10 @@ class LogoutSerializer(serializers.Serializer):
 
         try:
             # Try to create a RefreshToken object to validate format
-            token = RefreshToken(value)
+            _ = RefreshToken(value)
             return value
         except TokenError as e:
-            raise ValidationError(f"Invalid or expired refresh token: {str(e)}")
+            raise ValidationError(f"Invalid or expired refresh token: {str(e)}") from e
         except Exception as e:
             raise ValidationError(f"Invalid token format: {str(e)}")
 

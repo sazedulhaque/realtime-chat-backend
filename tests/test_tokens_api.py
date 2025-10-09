@@ -133,18 +133,14 @@ class TestTokenRefreshRotation:
 class TestTokenBlacklisting:
     """Test JWT token blacklisting."""
 
-    def test_token_blacklisted_after_logout(
-        self, authenticated_client, jwt_tokens, api_client
-    ):
+    def test_token_blacklisted_after_logout(self, authenticated_client, jwt_tokens, api_client):
         """Test that refresh token is blacklisted after logout."""
         logout_url = reverse("rest_logout")
         refresh_url = reverse("token_refresh")
 
         # Logout with the refresh token
         logout_data = {"refresh": jwt_tokens["refresh"]}
-        logout_response = authenticated_client.post(
-            logout_url, logout_data, format="json"
-        )
+        logout_response = authenticated_client.post(logout_url, logout_data, format="json")
         assert logout_response.status_code == status.HTTP_200_OK
 
         # Try to use the blacklisted refresh token
@@ -157,18 +153,14 @@ class TestTokenBlacklisting:
             status.HTTP_400_BAD_REQUEST,
         ]
 
-    def test_access_token_still_valid_after_logout(
-        self, authenticated_client, jwt_tokens
-    ):
+    def test_access_token_still_valid_after_logout(self, authenticated_client, jwt_tokens):
         """Test that access token is still valid immediately after logout."""
         logout_url = reverse("rest_logout")
         user_details_url = reverse("rest_user_details")
 
         # Logout
         logout_data = {"refresh": jwt_tokens["refresh"]}
-        logout_response = authenticated_client.post(
-            logout_url, logout_data, format="json"
-        )
+        logout_response = authenticated_client.post(logout_url, logout_data, format="json")
         assert logout_response.status_code == status.HTTP_200_OK
 
         # Access token should still work (until it expires)

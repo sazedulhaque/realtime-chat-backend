@@ -186,10 +186,6 @@ MEDIA_ROOT = BASE_DIR / "media"
 # ---------ALL Auth from django.conf import settings--------
 ACCOUNT_EMAIL_CONFIRMATION_EXPIRE_DAYS = 1
 
-# Display user's email as their display name
-ACCOUNT_USER_DISPLAY = lambda user: user.email
-
-
 ACCOUNT_ALLOW_REGISTRATION = env.bool("ACCOUNT_ALLOW_REGISTRATION", True)
 ACCOUNT_AUTHENTICATION_METHOD = "email"
 ACCOUNT_EMAIL_REQUIRED = True
@@ -203,9 +199,7 @@ ACCOUNT_EMAIL_VERIFICATION = "none"
 # CORS Settings
 # ------------------------------------------------------------------------------
 CORS_ALLOW_ALL_ORIGINS = env.bool("CORS_ALLOW_ALL_ORIGINS", default=True)
-CORS_ALLOWED_ORIGINS = env.list(
-    "CORS_ALLOWED_ORIGINS", default=["http://localhost:3000", "http://localhost:8000"]
-)
+CORS_ALLOWED_ORIGINS = env.list("CORS_ALLOWED_ORIGINS", default=["http://localhost:3000", "http://localhost:8000"])
 CORS_ALLOW_CREDENTIALS = True
 
 # Channels Configuration
@@ -305,9 +299,7 @@ LOGGING = {
     "disable_existing_loggers": False,
     "formatters": {
         "verbose": {
-            "format": (
-                "{levelname} {asctime} {module} {process:d} " "{thread:d} {message}"
-            ),
+            "format": ("{levelname} {asctime} {module} {process:d} " "{thread:d} {message}"),
             "style": "{",
         },
     },

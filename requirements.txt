@@ -51,6 +51,6 @@ pre-commit>=3.6.0  # https://github.com/pre-commit/pre-commit
 bandit[toml]>=1.7.6  # https://github.com/PyCQA/bandit
 django-upgrade>=1.16.0  # https://github.com/adamchainz/django-upgrade
 safety>=3.0.0  # https://github.com/pyupio/safety
-model-bakery 
-faker 
+model-bakery
+faker
 factory-boy

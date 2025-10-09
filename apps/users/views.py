@@ -1,7 +1,6 @@
 import logging
 
 from dj_rest_auth.views import LogoutView as DefaultLogoutView
-from drf_spectacular.utils import extend_schema
 from rest_framework import filters as rest_filters
 from rest_framework import pagination, permissions, status, viewsets
 from rest_framework.response import Response

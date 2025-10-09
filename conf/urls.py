@@ -2,11 +2,7 @@ from dj_rest_auth.views import LoginView, PasswordChangeView, UserDetailsView
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
-from drf_spectacular.views import (
-    SpectacularAPIView,
-    SpectacularRedocView,
-    SpectacularSwaggerView,
-)
+from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, SpectacularSwaggerView
 from rest_framework_simplejwt.views import TokenRefreshView, TokenVerifyView
 
 from apps.users.views import LogoutView
@@ -36,12 +32,9 @@ urlpatterns = [
         name="rest_password_change",
     ),
     path("dj-rest-auth/token/verify/", TokenVerifyView.as_view(), name="token_verify"),
-    path(
-        "dj-rest-auth/token/refresh/", TokenRefreshView.as_view(), name="token_refresh"
-    ),
+    path("dj-rest-auth/token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
     path("dj-rest-auth/user/", UserDetailsView.as_view(), name="rest_user_details"),
     path("admin/", admin.site.urls),
-
 ]
 
 if settings.DEBUG:

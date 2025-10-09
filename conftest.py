@@ -3,7 +3,6 @@ Pytest configuration and fixtures for the entire test suite.
 """
 
 import pytest
-from django.conf import settings
 from django.contrib.auth import get_user_model
 from model_bakery import baker
 from rest_framework.test import APIClient

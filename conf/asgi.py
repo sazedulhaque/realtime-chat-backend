@@ -22,10 +22,12 @@ django_asgi_app = get_asgi_application()
 # Import websocket routing (will be created later)
 # from apps.chat.routing import websocket_urlpatterns
 
-application = ProtocolTypeRouter({
-    "http": django_asgi_app,
-    # Uncomment when you create the chat app with WebSocket routing
-    # "websocket": AuthMiddlewareStack(
-    #     URLRouter(websocket_urlpatterns)
-    # ),
-})
+application = ProtocolTypeRouter(
+    {
+        "http": django_asgi_app,
+        # Uncomment when you create the chat app with WebSocket routing
+        # "websocket": AuthMiddlewareStack(
+        #     URLRouter(websocket_urlpatterns)
+        # ),
+    }
+)

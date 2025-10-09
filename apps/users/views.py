@@ -1,48 +1,38 @@
 import logging
 
 from dj_rest_auth.views import LogoutView as DefaultLogoutView
-from drf_spectacular.utils import OpenApiParameter, extend_schema
+from drf_spectacular.utils import extend_schema
 from rest_framework import filters as rest_filters
-from rest_framework import pagination, permissions, serializers, status, viewsets
+from rest_framework import pagination, permissions, status, viewsets
 from rest_framework.response import Response
 
-from apps.users.serializers import UserSerializer
+from apps.users.serializers import LogoutSerializer, UserSerializer
 
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.DEBUG)
 
 
-class RefreshTokenSerializer(serializers.Serializer):
-    """Serializer for logout request body."""
-
-    refresh = serializers.CharField(
-        required=True,
-        help_text="The refresh token to be blacklisted",
-        style={"input_type": "text"},
-    )
-
-
 class LogoutView(DefaultLogoutView):
     """
-    Custom logout view with proper Swagger documentation.
+    Custom logout view with proper validation and error handling.
     Logs out the user by blacklisting the refresh token.
     """
 
+    serializer_class = LogoutSerializer
     # Only allow POST method
     http_method_names = ["post"]
 
-    @extend_schema(
-        request=RefreshTokenSerializer,
-        responses={
-            200: {"description": "Successfully logged out"},
-            401: {"description": "Unauthorized - Invalid or missing token"},
-        },
-        description="Logout user and blacklist the refresh token. "
-        "Requires access token in Authorization header and refresh token in request body.",
-        tags=["Authentication"],
-    )
     def post(self, request, *args, **kwargs):
-        return super().post(request, *args, **kwargs)
+        """Handle logout with proper validation."""
+        # Validate the request data
+        serializer = self.serializer_class(data=request.data)
+        if serializer.is_valid(raise_exception=True):
+            serializer.save()
+            return Response(
+                {"detail": "Successfully logged out."},
+                status=status.HTTP_200_OK,
+            )
+        return Response
 
 
 class UserBaseViewSet(viewsets.ModelViewSet):

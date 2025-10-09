@@ -7,7 +7,7 @@ from drf_spectacular.views import (
     SpectacularRedocView,
     SpectacularSwaggerView,
 )
-from rest_framework_simplejwt.views import TokenVerifyView
+from rest_framework_simplejwt.views import TokenRefreshView, TokenVerifyView
 
 from apps.users.views import LogoutView
 from conf import settings
@@ -36,9 +36,12 @@ urlpatterns = [
         name="rest_password_change",
     ),
     path("dj-rest-auth/token/verify/", TokenVerifyView.as_view(), name="token_verify"),
+    path(
+        "dj-rest-auth/token/refresh/", TokenRefreshView.as_view(), name="token_refresh"
+    ),
     path("dj-rest-auth/user/", UserDetailsView.as_view(), name="rest_user_details"),
     path("admin/", admin.site.urls),
-    # path("api/", include(("apps.users.urls", "user"), namespace="user")),
+
 ]
 
 if settings.DEBUG:

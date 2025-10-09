@@ -1,14 +1,14 @@
+from typing import Any
+
 from dj_rest_auth.registration.serializers import (
     RegisterSerializer as DefaultRegisterSerializer,
 )
 from dj_rest_auth.serializers import LoginSerializer as DefaultLoginSerializer
 from django.contrib.auth import get_user_model
-from django.utils import timezone
-from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
-from rest_framework.fields import empty
-from rest_framework.utils.html import is_html_input
+from rest_framework_simplejwt.exceptions import TokenError
+from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.users.models import User
 
@@ -87,3 +87,44 @@ class CustomSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ("id", "email", "first_name", "last_name")
+
+
+class LogoutSerializer(serializers.Serializer):
+    """
+    Serializer for logout endpoint with proper validation.
+
+    Validates and blacklists the refresh token.
+    """
+
+    refresh = serializers.CharField(
+        required=True,
+        help_text="The refresh token to be blacklisted",
+        error_messages={
+            "required": "Refresh token is required.",
+            "blank": "Refresh token cannot be blank.",
+        },
+    )
+
+    def validate_refresh(self, value):
+        """Validate the refresh token format and authenticity."""
+        if not value:
+            raise ValidationError("Refresh token cannot be empty.")
+
+        try:
+            # Try to create a RefreshToken object to validate format
+            token = RefreshToken(value)
+            return value
+        except TokenError as e:
+            raise ValidationError(f"Invalid or expired refresh token: {str(e)}")
+        except Exception as e:
+            raise ValidationError(f"Invalid token format: {str(e)}")
+
+    def save(self, **kwargs):
+        """Blacklist the refresh token."""
+        try:
+            token = RefreshToken(self.validated_data["refresh"])
+            token.blacklist()
+        except TokenError as e:
+            raise ValidationError(f"Token could not be blacklisted: {str(e)}")
+        except Exception as e:
+            raise ValidationError(f"An error occurred during logout: {str(e)}")

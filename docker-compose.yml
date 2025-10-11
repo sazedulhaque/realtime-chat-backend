@@ -11,12 +11,14 @@ services:
       - .env
     environment:
       - DEBUG_MODE=true
+      - PYDEVD_DISABLE_FILE_VALIDATION=1
+      - PYTHONUNBUFFERED=1
     depends_on:
       - db
       - redis
     networks:
       - chat-net
-    entrypoint: [ "./entrypoint-debug.sh" ]  # Use debug entrypoint
+    entrypoint: [ "./entrypoint.sh" ]  # Use normal entrypoint
 
   db:
     image: postgres:16

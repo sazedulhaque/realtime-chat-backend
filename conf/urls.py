@@ -22,19 +22,21 @@ urlpatterns = [
         SpectacularRedocView.as_view(url_name="schema"),
         name="redoc",
     ),
-    path("dj-rest-auth/registration/", include("dj_rest_auth.registration.urls")),
+    path("auth/registration/", include("dj_rest_auth.registration.urls")),
     # Custom logout view with proper Swagger documentation
-    path("dj-rest-auth/login/", LoginView.as_view(), name="rest_login"),
-    path("dj-rest-auth/logout/", LogoutView.as_view(), name="rest_logout"),
+    path("auth/login/", LoginView.as_view(), name="rest_login"),
+    path("auth/logout/", LogoutView.as_view(), name="rest_logout"),
     path(
-        "dj-rest-auth/password/change/",
+        "auth/password/change/",
         PasswordChangeView.as_view(),
         name="rest_password_change",
     ),
-    path("dj-rest-auth/token/verify/", TokenVerifyView.as_view(), name="token_verify"),
-    path("dj-rest-auth/token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
-    path("dj-rest-auth/user/", UserDetailsView.as_view(), name="rest_user_details"),
+    path("auth/token/verify/", TokenVerifyView.as_view(), name="token_verify"),
+    path("auth/token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
+    path("auth/user/", UserDetailsView.as_view(), name="rest_user_details"),
     path("admin/", admin.site.urls),
+    path("api/chat/", include(("apps.chat.urls", "chat"), namespace="chat")),
+    path("api/users/", include("apps.users.urls")),
 ]
 
 if settings.DEBUG:

@@ -2,8 +2,10 @@ import logging
 
 from dj_rest_auth.views import LogoutView as DefaultLogoutView
 from rest_framework import filters as rest_filters
-from rest_framework import pagination, permissions, status, viewsets
+from rest_framework import pagination, permissions, status
+from rest_framework.mixins import ListModelMixin
 from rest_framework.response import Response
+from rest_framework.viewsets import GenericViewSet
 
 from apps.users.serializers import LogoutSerializer, UserSerializer
 
@@ -34,14 +36,23 @@ class LogoutView(DefaultLogoutView):
         return Response
 
 
-class UserBaseViewSet(viewsets.ModelViewSet):
-    permission_classes = [permissions.AllowAny]
+class UserBaseViewSet(ListModelMixin, GenericViewSet):
+    permission_classes = [permissions.IsAuthenticated]
     filter_backends = (rest_filters.SearchFilter, rest_filters.OrderingFilter)
     pagination_class = pagination.LimitOffsetPagination
-    ordering_fields = ["-created_at"]
+    search_fields = ["email", "first_name", "last_name"]
+    ordering_fields = ["-date_joined"]
+    ordering = ["-date_joined"]
     lookup_field = "id"
 
 
 class UserViewSet(UserBaseViewSet):
+    """
+    API endpoint for users.
+
+    list: Get all users (authenticated users only)
+    retrieve: Get details of a specific user
+    """
+
     serializer_class = UserSerializer
-    queryset = serializer_class.Meta.model.objects.all()
+    queryset = serializer_class.Meta.model.objects.filter(is_active=True)

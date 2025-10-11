@@ -44,4 +44,4 @@ else:
 "
 
 echo "🎉 Starting Daphne ASGI server..."
-exec daphne -b 0.0.0.0 -p 8000 conf.asgi:application
+exec python -m debugpy --listen 0.0.0.0:5678 -m daphne -b 0.0.0.0 -p 8000 conf.asgi:application

@@ -59,6 +59,18 @@ def user_with_password(db):
 
 
 @pytest.fixture
+def user1(db):
+    """Create first user for chat/multi-user tests."""
+    return User.objects.create_user(email="user1@test.com", password="testpass123", first_name="User", last_name="One")
+
+
+@pytest.fixture
+def user2(db):
+    """Create second user for chat/multi-user tests."""
+    return User.objects.create_user(email="user2@test.com", password="testpass123", first_name="User", last_name="Two")
+
+
+@pytest.fixture
 def authenticated_client(api_client, user_with_password):
     """Return an authenticated API client."""
     refresh = RefreshToken.for_user(user_with_password)
@@ -108,3 +120,45 @@ def disable_throttling(settings):
     """Disable API throttling for tests."""
     settings.REST_FRAMEWORK["DEFAULT_THROTTLE_CLASSES"] = []
     settings.REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] = {}
+
+
+# ============================================================================
+# Chat-specific fixtures
+# ============================================================================
+
+
+@pytest.fixture
+def conversation(db, user1):
+    """Create a conversation for testing."""
+    from apps.chat.models import Conversation
+
+    return Conversation.objects.create(name="Test Chat", created_by=user1)
+
+
+@pytest.fixture
+def conversation_with_participants(conversation, user1, user2):
+    """Create a conversation with two participants."""
+    from apps.chat.models import Participant
+
+    Participant.objects.create(conversation=conversation, user=user1)
+    Participant.objects.create(conversation=conversation, user=user2)
+    return conversation
+
+
+@pytest.fixture
+def authenticated_chat_client(api_client, user1):
+    """Return an authenticated API client for user1."""
+    refresh = RefreshToken.for_user(user1)
+    api_client.credentials(HTTP_AUTHORIZATION=f"Bearer {refresh.access_token}")
+    api_client.user = user1
+    return api_client
+
+
+@pytest.fixture(autouse=True)
+def cleanup_redis():
+    """Clean up Redis before and after each test."""
+    from apps.chat.redis_store import redis_store
+
+    redis_store.redis_client.flushdb()
+    yield
+    redis_store.redis_client.flushdb()

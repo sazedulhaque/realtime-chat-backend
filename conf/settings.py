@@ -70,6 +70,7 @@ THIRD_PARTY_APPS = [
 LOCAL_APPS = [
     # Local apps
     "apps.users",
+    "apps.chat",
 ]
 
 # https://docs.djangoproject.com/en/dev/ref/settings/#installed-apps
